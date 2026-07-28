@@ -104,7 +104,7 @@ fun FavoriteScreen(
     override fun onPlaybackStateChanged(playbackState: Int) {
       super.onPlaybackStateChanged(playbackState)
       Logger.i(TAG, "onPlaybackStateChanged: $playbackState, ${currentMp3Url.value}")
-      if(currentMp3Url.value.isEmpty()) return
+      if (currentMp3Url.value.isEmpty()) return
       if (playbackState == Player.STATE_ENDED || playbackState == Player.STATE_IDLE) {
         viewModel.updateFavoriteItemPlayState(currentMp3Url.value, false)
       } else if (playbackState == Player.STATE_READY) {
@@ -115,11 +115,19 @@ fun FavoriteScreen(
     override fun onIsPlayingChanged(isPlaying: Boolean) {
       super.onIsPlayingChanged(isPlaying)
       Logger.i(TAG, "onIsPlayingChanged: $isPlaying, ${currentMp3Url.value}")
-      if(currentMp3Url.value.isEmpty()) return
+      if (currentMp3Url.value.isEmpty()) return
       viewModel.updateFavoriteItemPlayState(currentMp3Url.value, isPlaying)
     }
   }
   mediaController.addListener(listener)
+  //20260719 检查当前状态
+  if (!mediaController.isPlaying) {
+    if (currentMp3Url.value.isNotEmpty()) {
+      viewModel.updateFavoriteItemPlayState(currentMp3Url.value, false)
+    } else {
+      viewModel.clearAllFavoriteItemPlayState()
+    }
+  }
 
   LifecycleStartEffect(Unit) {
     //mediaController.addListener(listener)
@@ -292,7 +300,10 @@ fun FavoriteScreen(
                     //2.
                     viewModel.deleteFavoriteItem(favoriteItems[itemDeleted])
                     viewModel.updateMusicItemFavorite(favoriteItems[itemDeleted].url, false)
-                    viewModel.updateMusicItemPlayState(favoriteItems[itemDeleted].url, false)//20260713
+                    viewModel.updateMusicItemPlayState(
+                      favoriteItems[itemDeleted].url,
+                      false
+                    )//20260713
                   }
                 )
               }
@@ -340,7 +351,7 @@ fun FavoriteScreen(
           onClick = {
             showConfirmationDialog = false
             //1.
-            if(showExoplayer){
+            if (showExoplayer) {
               showExoplayer = false
               currentMp3Url.value = ""
               mediaController.stop()
@@ -371,11 +382,11 @@ fun FavoriteList(
   onDelete: (Int) -> Unit
 ) {
   val composition by rememberLottieComposition(LottieCompositionSpec.RawRes(R.raw.audio_wave_animated))
-  val dynamicProperties =  rememberLottieDynamicProperties(
+  val dynamicProperties = rememberLottieDynamicProperties(
     rememberLottieDynamicProperty(
       property = LottieProperty.COLOR,
       value = MaterialTheme.colorScheme.secondary.toArgb(),//Color.Red.toArgb(),
-      keyPath = arrayOf("**","Fill"),
+      keyPath = arrayOf("**", "Fill"),
     ),
   )
   LazyColumn(

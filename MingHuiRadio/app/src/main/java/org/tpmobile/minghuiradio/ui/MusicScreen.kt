@@ -3,9 +3,6 @@ package org.tpmobile.minghuiradio.ui
 import android.Manifest
 import android.os.Build
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.graphics.res.animatedVectorResource
-import androidx.compose.animation.graphics.res.rememberAnimatedVectorPainter
-import androidx.compose.animation.graphics.vector.AnimatedImageVector
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -60,11 +57,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -82,8 +77,6 @@ import com.airbnb.lottie.compose.LottieCompositionSpec
 import com.airbnb.lottie.compose.rememberLottieComposition
 import com.airbnb.lottie.compose.rememberLottieDynamicProperties
 import com.airbnb.lottie.compose.rememberLottieDynamicProperty
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
 import org.tpmobile.minghuiradio.BuildConfig.MY_DEBUG
 import org.tpmobile.minghuiradio.MyApp
 import org.tpmobile.minghuiradio.R
@@ -145,8 +138,18 @@ fun MusicScreen(
     }
   }
   mediaController.addListener(listener)//20260713
+  //20260719 检查当前状态
+  if (!mediaController.isPlaying) {
+    if (currentMp3Url.value.isNotEmpty()) {
+      viewModel.updateMusicItemPlayState(currentMp3Url.value, false)
+    } else {
+      viewModel.clearAllMusicItemPlayState()
+    }
+  }
+  Logger.i(TAG, "mediaController.addListener...")
 
   LifecycleStartEffect(Unit) {
+    Logger.i(TAG, "LifecycleStartEffect...")
     //mediaController.addListener(listener)
     onStopOrDispose {
       Logger.i(TAG, "LifecycleStartEffect => onStopOrDispose...")
@@ -484,11 +487,11 @@ fun MusicList(
     "MusicScreen",
     "已经被选择的：" + list.filter { it.isPlaying }.joinToString("\r\n") { it.title })
   val composition by rememberLottieComposition(LottieCompositionSpec.RawRes(R.raw.audio_wave_animated))
-  val dynamicProperties =  rememberLottieDynamicProperties(
+  val dynamicProperties = rememberLottieDynamicProperties(
     rememberLottieDynamicProperty(
       property = LottieProperty.COLOR,
       value = MaterialTheme.colorScheme.secondary.toArgb(),//Color.Red.toArgb(),
-      keyPath = arrayOf("**","Fill"),
+      keyPath = arrayOf("**", "Fill"),
     ),
   )
   LazyColumn(
@@ -498,7 +501,8 @@ fun MusicList(
     itemsIndexed(items = list) { index, item ->
       Logger.i(
         "MusicScreen",
-        "当前 [$index]： ${item.index} - ${item.title} - ${item.isPlaying} - ${item.isFavorite}")
+        "当前 [$index]： ${item.index} - ${item.title} - ${item.isPlaying} - ${item.isFavorite}"
+      )
       Row(
         modifier = Modifier
           .fillMaxWidth()
