@@ -125,7 +125,7 @@ fun MusicScreen(
       //IDLE: 1, BUFFERING: 2, READY: 3, ENDED: 4
       if (playbackState == Player.STATE_ENDED || playbackState == Player.STATE_IDLE) {
         viewModel.updateMusicItemPlayState(currentMp3Url.value, false)
-      } else if (playbackState == Player.STATE_READY) {
+      } else if (playbackState == Player.STATE_READY || playbackState == Player.STATE_BUFFERING) {
         viewModel.updateMusicItemPlayState(currentMp3Url.value, true)
       }
     }
@@ -138,7 +138,7 @@ fun MusicScreen(
     }
   }
   mediaController.addListener(listener)//20260713
-  //20260719 检查当前状态
+  //20260719/28 检查当前状态
   if (!mediaController.isPlaying) {
     if (currentMp3Url.value.isNotEmpty()) {
       viewModel.updateMusicItemPlayState(currentMp3Url.value, false)

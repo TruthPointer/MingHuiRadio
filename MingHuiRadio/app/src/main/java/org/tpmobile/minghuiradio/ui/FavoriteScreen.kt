@@ -107,7 +107,7 @@ fun FavoriteScreen(
       if (currentMp3Url.value.isEmpty()) return
       if (playbackState == Player.STATE_ENDED || playbackState == Player.STATE_IDLE) {
         viewModel.updateFavoriteItemPlayState(currentMp3Url.value, false)
-      } else if (playbackState == Player.STATE_READY) {
+      } else if (playbackState == Player.STATE_READY || playbackState == Player.STATE_BUFFERING) {
         viewModel.updateFavoriteItemPlayState(currentMp3Url.value, true)
       }
     }
@@ -120,7 +120,7 @@ fun FavoriteScreen(
     }
   }
   mediaController.addListener(listener)
-  //20260719 检查当前状态
+  //20260719/28 检查当前状态
   if (!mediaController.isPlaying) {
     if (currentMp3Url.value.isNotEmpty()) {
       viewModel.updateFavoriteItemPlayState(currentMp3Url.value, false)
