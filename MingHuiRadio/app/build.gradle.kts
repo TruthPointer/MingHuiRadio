@@ -11,7 +11,7 @@ plugins {
 android {
   namespace = "org.tpmobile.minghuiradio"
   compileSdk {
-    version = release(36) {
+    version = release(37) {
       minorApiLevel = 1
     }
   }
@@ -19,7 +19,7 @@ android {
   defaultConfig {
     applicationId = "org.tpmobile.minghuiradio"
     minSdk = 24
-    targetSdk = 36
+    targetSdk = 37
     versionCode = 1
     versionName = getVersionNameFromResources()
 
